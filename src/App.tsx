@@ -1,11 +1,12 @@
 import { BrowserRouter, Routes, Route, Link, useLocation } from 'react-router-dom'
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import Home from './pages/Home'
-import Works from './pages/Works'
-import Project from './pages/Works/Project'
-import ChapterPage from './pages/Works/Chapter'
-import NotFound from './pages/NotFound'
+
+const Home = lazy(() => import('./pages/Home'))
+const Works = lazy(() => import('./pages/Works'))
+const Project = lazy(() => import('./pages/Works/Project'))
+const ChapterPage = lazy(() => import('./pages/Works/Chapter'))
+const NotFound = lazy(() => import('./pages/NotFound'))
 import './styles/App.css'
 import Cursor from './components/Cursor'
 import Footer from './components/Footer'
@@ -62,13 +63,15 @@ const AnimatedRouter = () => {
       </nav>
       <AnimatePresence mode="wait" initial={false}>
         <PageTransition key={location.pathname}>
-          <Routes location={location}>
-            <Route path="/" element={<Home />} />
-            <Route path="/works" element={<Works />} />
-            <Route path="/works/:project" element={<Project />} />
-            <Route path="/works/:project/:chapter" element={<ChapterPage />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
+          <Suspense fallback={null}>
+            <Routes location={location}>
+              <Route path="/" element={<Home />} />
+              <Route path="/works" element={<Works />} />
+              <Route path="/works/:project" element={<Project />} />
+              <Route path="/works/:project/:chapter" element={<ChapterPage />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
         </PageTransition>
       </AnimatePresence>
     </>

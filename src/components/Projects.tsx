@@ -24,7 +24,7 @@ const Projects = () => {
     const media = (
       <div className="project-visual-card">
         <div className="project-card-media">
-          <img src={project.thumbnail} alt={project.title} />
+          <img src={project.thumbnail} alt={project.title} loading="lazy" decoding="async" />
         </div>
       </div>
     );

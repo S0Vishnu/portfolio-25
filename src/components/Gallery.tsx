@@ -284,6 +284,8 @@ const Gallery = () => {
                 src={item.thumbnail}
                 alt={item.title}
                 className="card-image"
+                loading="lazy"
+                decoding="async"
                 draggable={false}
                 onDragStart={(e) => e.preventDefault()}
               />
@@ -315,6 +317,7 @@ const Gallery = () => {
               <img
                 src={previewImage.thumbnail}
                 alt={previewImage.title}
+                decoding="async"
                 className={`home-modal-image ${isImageLoading ? 'loading' : 'loaded'}`}
                 onLoad={() => setIsImageLoading(false)}
                 onError={() => setIsImageLoading(false)}

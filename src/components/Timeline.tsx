@@ -47,6 +47,8 @@ const Timeline = () => {
                                     src={item.imageSrc}
                                     alt={item.imageAlt}
                                     className="grayscale-image"
+                                    loading="lazy"
+                                    decoding="async"
                                 />
                             </div>
                         </div>

@@ -32,8 +32,9 @@ const Landing = () => {
   };
 
   useEffect(() => {
-    // Animate hero-title
-    if (titleRef.current) {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (titleRef.current && !reducedMotion) {
       gsap.fromTo(
         titleRef.current,
         { y: -40, opacity: 0 },
@@ -47,69 +48,80 @@ const Landing = () => {
       );
     }
 
-    // Animate subtitle
-    const updateSubtitle = () => {
-      if (subtitleRef.current) {
-        const text = subtitleRef.current.textContent ?? "";
-        subtitleRef.current.innerHTML = createSubtitleHTML(text);
+    const subtitleText = "Design✧Develop✧Model";
 
-        const chars = subtitleRef.current.querySelectorAll(".char");
-        gsap.fromTo(
-          chars,
-          { opacity: 0, y: 20 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.6,
-            ease: "power3.out",
-            stagger: 0.05,
-            delay: 0.3,
-          }
-        );
-      }
+    const updateSubtitle = () => {
+      if (!subtitleRef.current) return;
+      subtitleRef.current.innerHTML = createSubtitleHTML(subtitleText);
+      if (reducedMotion) return;
+
+      const chars = subtitleRef.current.querySelectorAll(".char");
+      gsap.fromTo(
+        chars,
+        { opacity: 0, y: 20 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.6,
+          ease: "power3.out",
+          stagger: 0.05,
+          delay: 0.3,
+        }
+      );
     };
 
     updateSubtitle();
-    window.addEventListener("resize", updateSubtitle);
+    let resizeTimer = 0;
+    const onResize = () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(updateSubtitle, 150);
+    };
+    window.addEventListener("resize", onResize);
 
-    // Mouse tracking for reveal effect
     const mouse = { x: -999, y: -999 };
     const targetPos = { x: -999, y: -999 };
-
-    const handleMouseMove = (e: MouseEvent) => {
-      if (!heroWrapperRef.current) return;
-      
-      const rect = heroWrapperRef.current.getBoundingClientRect();
-      mouse.x = e.clientX - rect.left;
-      mouse.y = e.clientY - rect.top;
-    };
+    let running = false;
 
     const animate = () => {
-      // Early exit if component unmounted
       if (!overlayRef.current) {
+        running = false;
         return;
       }
 
-      // Smooth interpolation for mask position
       targetPos.x += (mouse.x - targetPos.x) * 0.15;
       targetPos.y += (mouse.y - targetPos.y) * 0.15;
-
       overlayRef.current.style.setProperty("--mouse-x", `${targetPos.x}px`);
       overlayRef.current.style.setProperty("--mouse-y", `${targetPos.y}px`);
+
+      if (Math.abs(mouse.x - targetPos.x) < 0.5 && Math.abs(mouse.y - targetPos.y) < 0.5) {
+        running = false;
+        animationFrameRef.current = null;
+        return;
+      }
 
       animationFrameRef.current = requestAnimationFrame(animate);
     };
 
-    if (heroWrapperRef.current) {
-      heroWrapperRef.current.addEventListener("mousemove", handleMouseMove);
+    const startReveal = () => {
+      if (running || reducedMotion) return;
+      running = true;
       animationFrameRef.current = requestAnimationFrame(animate);
-    }
+    };
+
+    const handleMouseMove = (e: MouseEvent) => {
+      if (!heroWrapperRef.current) return;
+      const rect = heroWrapperRef.current.getBoundingClientRect();
+      mouse.x = e.clientX - rect.left;
+      mouse.y = e.clientY - rect.top;
+      startReveal();
+    };
+
+    heroWrapperRef.current?.addEventListener("mousemove", handleMouseMove);
 
     return () => {
-      window.removeEventListener("resize", updateSubtitle);
-      if (heroWrapperRef.current) {
-        heroWrapperRef.current.removeEventListener("mousemove", handleMouseMove);
-      }
+      window.removeEventListener("resize", onResize);
+      window.clearTimeout(resizeTimer);
+      heroWrapperRef.current?.removeEventListener("mousemove", handleMouseMove);
       if (animationFrameRef.current !== null) {
         cancelAnimationFrame(animationFrameRef.current);
         animationFrameRef.current = null;

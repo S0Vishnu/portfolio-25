@@ -101,7 +101,7 @@ const Cursor = () => {
       }
     };
 
-    document.addEventListener("mousemove", updateMouse);
+    document.addEventListener("mousemove", updateMouse, { passive: true });
     document.addEventListener("mouseover", handleHover);
     document.addEventListener("mouseout", handleHover);
 

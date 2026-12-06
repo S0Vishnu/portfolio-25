@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
-import { projects } from '../data/projectData';
+import { getWorks } from '../data/allWorks';
 import { CloseIcon, ArrowRightIcon } from '../assets/svg/iconsSvg';
 import { NAVIGATION_TIMING } from '../constants';
 import Skeleton from '../components/Skeleton';
@@ -18,13 +18,16 @@ const Works = () => {
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
   // Memoize grouped projects to avoid recalculation
-  const projectsByCategory = useMemo(() => ({
-    projects: projects.filter(p => p.category === 'web-project'),
-    designs: projects.filter(p => p.category === 'design'),
-    gallery: projects.filter(p => p.category === 'art' || p.category === 'render'),
-    comics: projects.filter(p => p.category === 'comic'),
-    stories: projects.filter(p => p.category === 'story'),
-  }), []);
+  const projectsByCategory = useMemo(() => {
+    const works = getWorks();
+    return {
+      projects: works.filter(p => p.category === 'web-project'),
+      designs: works.filter(p => p.category === 'design'),
+      gallery: works.filter(p => p.category === 'art' || p.category === 'render'),
+      comics: works.filter(p => p.category === 'comic'),
+      stories: works.filter(p => p.category === 'story'),
+    };
+  }, []);
 
   // Get all gallery items for navigation
   const galleryItems = projectsByCategory.gallery;
@@ -171,10 +174,12 @@ const Works = () => {
 
     const cardContent = (
       <>
-        <img
+          <img
           src={project.thumbnail}
           alt={project.title}
           className={getImageClass()}
+          loading="lazy"
+          decoding="async"
           onClick={isGallery ? (e) => handleImageClick(project, e) : undefined}
           style={{ display: 'block', cursor: 'var(--cursor-pointer)' }}
           draggable={false}
@@ -361,6 +366,7 @@ const Works = () => {
               <img
                 src={previewImage.thumbnail}
                 alt={previewImage.title}
+                decoding="async"
                 className={`modal-image ${
                   slideDirection === 'slide-in-right' 
                     ? 'slide-in-right' 

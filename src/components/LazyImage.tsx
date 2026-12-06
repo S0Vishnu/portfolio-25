@@ -7,13 +7,14 @@ interface LazyImageProps {
   alt: string;
   className?: string;
   onLoad?: () => void;
+  fetchPriority?: 'high' | 'low' | 'auto';
 }
 
 /**
  * LazyImage component that loads images only when they enter the viewport
  * Uses Intersection Observer API for efficient lazy loading
  */
-const LazyImage = ({ src, alt, className, onLoad }: LazyImageProps) => {
+const LazyImage = ({ src, alt, className, onLoad, fetchPriority = 'auto' }: LazyImageProps) => {
   const [isLoaded, setIsLoaded] = useState(false);
   const [isInView, setIsInView] = useState(false);
   const [hasError, setHasError] = useState(false);
@@ -39,7 +40,7 @@ const LazyImage = ({ src, alt, className, onLoad }: LazyImageProps) => {
       },
       {
         // Start loading when image is 200px away from viewport
-        rootMargin: '200px',
+        rootMargin: '600px',
         threshold: 0.01,
       }
     );
@@ -87,6 +88,8 @@ const LazyImage = ({ src, alt, className, onLoad }: LazyImageProps) => {
             onLoad={handleLoad}
             onError={handleError}
             loading="lazy"
+            decoding="async"
+            fetchPriority={fetchPriority}
           />
         </>
       )}

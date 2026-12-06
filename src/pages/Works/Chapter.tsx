@@ -1,6 +1,6 @@
 import { useParams, Link } from 'react-router-dom';
 import { useEffect } from 'react';
-import { projects } from '../../data/projectData';
+import { getWorks } from '../../data/allWorks';
 import LazyImage from '../../components/LazyImage';
 import '../../styles/Chapter.css';
 
@@ -20,7 +20,7 @@ const ChapterPage = () => {
   }, [chapter, project]);
 
   // Find the project and get its chapters if it's a comic
-  const projectData = projects.find((p) => p.id === project);
+  const projectData = getWorks().find((p) => p.id === project);
   const comicProject = projectData && projectData.category === 'comic' ? (projectData as Comic) : null;
   const chapters: Chapter[] = comicProject?.chapters || [];
 
@@ -83,13 +83,14 @@ const ChapterPage = () => {
 
       {/* Comic Pages */}
       <div className="comic-pages-container">
-        {currentChapter.pages.map((page) => (
+        {currentChapter.pages.map((page, index) => (
           <div key={page.id} className="comic-page-wrapper">
             {page.url && (
               <LazyImage
                 src={page.url}
                 alt={`${projectData.title} - ${currentChapter.title} - Page ${page.number}`}
                 className="comic-page-image"
+                fetchPriority={index === 0 ? 'high' : 'low'}
               />
             )}
           </div>

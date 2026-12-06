@@ -1,6 +1,6 @@
 import '../styles/About.css';
 import { SmilyIcon } from '../assets/svg/iconsSvg';
-import aboutImage from '../assets/images/me/me-min.png';
+import aboutImage from '../assets/images/me/me-min.webp';
 
 const About = () => {
   return (
@@ -9,7 +9,7 @@ const About = () => {
 
       <div className="content-container">
         <div className="image-container">
-          <img src={aboutImage} alt="About Me" className="about-image" />
+          <img src={aboutImage} alt="About Me" className="about-image" loading="lazy" decoding="async" />
         </div>
         <div className="content">
           <p>

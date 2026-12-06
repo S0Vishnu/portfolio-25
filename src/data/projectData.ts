@@ -1,6 +1,6 @@
 // Import all project images
 import fallGuys from '../assets/images/projects/fall-guys.webp';
-import pencilRun from '../assets/images/projects/pencilRun.jpg';
+import pencilRun from '../assets/images/projects/pencilRun.webp';
 import petCare from '../assets/images/projects/pet-care.webp';
 
 // Import all design images
@@ -36,10 +36,10 @@ import wallartInStreet from '../assets/images/renders/wallart in street.webp';
 import watch from '../assets/images/renders/watch.webp';
 import zen from '../assets/images/renders/zen.webp';
 import zenClose from '../assets/images/renders/zen-close.webp';
-import { getAllComics } from '../utils/comicsLoader';
 
-// Projects data based on images in assets/images folder
-export const projects: (Project | Comic)[] = [
+// Projects data based on images in assets/images folder.
+// Comics stay in a separate module so the home page does not download them.
+export const projects: Project[] = [
   // Featured Projects
   // Featured Web projects
   {
@@ -345,7 +345,4 @@ export const projects: (Project | Comic)[] = [
     thumbnail: zenClose,
     status: 'published',
   },
-  
-  // Comics - dynamically loaded from assets/comics folder
-  ...getAllComics(),
 ];

@@ -42,12 +42,10 @@ const contentVariants = {
   initial: {
     opacity: 0,
     y: 42,
-    filter: 'blur(18px)',
   },
   animate: {
     opacity: 1,
     y: 0,
-    filter: 'blur(0px)',
     transition: {
       duration: 0.65,
       ease: contentEnterEase,
@@ -57,7 +55,6 @@ const contentVariants = {
   exit: {
     opacity: 0,
     y: -36,
-    filter: 'blur(12px)',
     transition: {
       duration: 0.45,
       ease: contentExitEase,

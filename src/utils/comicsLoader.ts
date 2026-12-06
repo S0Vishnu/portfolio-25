@@ -279,9 +279,13 @@ export function convertToComicFormat(comicData: ComicData): Comic {
 /**
  * Get all comics in Comic format
  */
+let comicsCache: Comic[] | null = null;
+
 export function getAllComics(): Comic[] {
-  const comicsData = loadComicsFromAssets();
-  return comicsData.map(convertToComicFormat);
+  if (!comicsCache) {
+    comicsCache = loadComicsFromAssets().map(convertToComicFormat);
+  }
+  return comicsCache;
 }
 
 /**

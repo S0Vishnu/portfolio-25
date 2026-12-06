@@ -1,6 +1,6 @@
 import { useParams, Link } from 'react-router-dom';
 import { useEffect } from 'react';
-import { projects } from '../../data/projectData';
+import { getWorks } from '../../data/allWorks';
 import '../../styles/components.css';
 import '../../styles/Project.css';
 
@@ -20,7 +20,7 @@ const Project = () => {
   }, [project]);
 
   // Find the project and get its chapters if it's a comic
-  const projectData = projects.find((p) => p.id === project);
+  const projectData = getWorks().find((p) => p.id === project);
   const chapters: Chapter[] = projectData && projectData.category === 'comic' 
     ? (projectData as Comic).chapters 
     : [];
@@ -47,7 +47,7 @@ const Project = () => {
         <div className="project-header-content">
           {projectData.thumbnail && (
             <div className="project-thumbnail">
-              <img src={projectData.thumbnail} alt={projectData.title} />
+              <img src={projectData.thumbnail} alt={projectData.title} decoding="async" />
             </div>
           )}
           <div className="project-info">
