@@ -1,8 +1,10 @@
-import { Link } from 'react-router-dom';
 import { projects } from '../data/projectData';
 import '../styles/Projects.css';
+import { Link } from 'react-router-dom';
+import { boxOf, useExperience } from '../experience/useExperience';
 
 const Projects = () => {
+  const { startFlight } = useExperience();
   // Get up to 3 projects (web-project category)
   const webProjects = projects
     .filter((p) => p.category === 'web-project')
@@ -43,7 +45,23 @@ const Projects = () => {
     }
 
     return (
-      <Link to={`/works/${project.id}`} className="project-visual-link">
+      <Link
+        to={`/works/${project.id}`}
+        className="project-visual-link"
+        onClick={(event) => {
+          const image = event.currentTarget.querySelector('img');
+          if (!image) return;
+          startFlight({
+            key: project.id,
+            src: project.thumbnail,
+            alt: project.title,
+            from: boxOf(image),
+            fromRadius: 12,
+            toRadius: 16,
+            kind: 'page',
+          });
+        }}
+      >
         {media}
       </Link>
     );

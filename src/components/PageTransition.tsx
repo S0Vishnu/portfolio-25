@@ -1,90 +1,43 @@
 import type { ReactNode } from 'react'
 import { motion } from 'framer-motion'
+import { useExperience } from '../experience/useExperience'
 import '../styles/PageTransition.css'
 
 type PageTransitionProps = {
   children: ReactNode
 }
 
-const bendExitEase: [number, number, number, number] = [0.8, 0, 0.2, 1]
-const contentEnterEase: [number, number, number, number] = [0.22, 1, 0.36, 1]
-const contentExitEase: [number, number, number, number] = [0.65, 0, 0.35, 1]
-
-const overlayVariants = {
-  initial: {
-    y: '110%',
-    skewY: -8,
-    scaleY: 1.08,
-    borderTopLeftRadius: '55% 20%',
-    borderTopRightRadius: '55% 20%',
-  },
-  animate: {
-    y: '110%',
-    skewY: -6,
-    transition: {
-      duration: 0.01,
-    },
-  },
-  exit: {
-    y: '-130%',
-    skewY: 6,
-    scaleY: 0.92,
-    borderBottomLeftRadius: '55% 22%',
-    borderBottomRightRadius: '55% 22%',
-    transition: {
-      duration: 1.05,
-      ease: bendExitEase,
-    },
-  },
-}
-
-const contentVariants = {
-  initial: {
-    opacity: 0,
-    y: 42,
-  },
-  animate: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.65,
-      ease: contentEnterEase,
-      delay: 0.2,
-    },
-  },
-  exit: {
-    opacity: 0,
-    y: -36,
-    transition: {
-      duration: 0.45,
-      ease: contentExitEase,
-    },
-  },
-}
+const ease: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
 const PageTransition = ({ children }: PageTransitionProps) => {
+  const { isFlying } = useExperience()
+
   return (
-    <section className="page-transition">
+    <motion.section
+      className="page-transition"
+      initial={{ opacity: 0, y: isFlying ? 0 : 18 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{
+        opacity: 0,
+        y: isFlying ? 0 : -12,
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        width: '100%',
+      }}
+      transition={{ duration: 0.55, ease }}
+    >
       <motion.div
         className="page-transition-overlay"
-        variants={overlayVariants}
-        initial="initial"
-        animate="animate"
-        exit="exit"
+        initial={{ y: '108%' }}
+        animate={{ y: '108%' }}
+        exit={{ y: '-120%' }}
+        transition={{ duration: 0.75, ease: [0.76, 0, 0.24, 1] }}
         aria-hidden="true"
       />
-      <motion.main
-        className="page-transition-content"
-        variants={contentVariants}
-        initial="initial"
-        animate="animate"
-        exit="exit"
-      >
-        {children}
-      </motion.main>
-    </section>
+      <main className="page-transition-content">{children}</main>
+    </motion.section>
   )
 }
 
 export default PageTransition
-

@@ -79,6 +79,19 @@
   transition: transform 0.3s ease-in-out;
 }
 
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  background-color: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(10px);
+}
+
 .modal-image-skeleton {
   position: absolute;
   top: 0;

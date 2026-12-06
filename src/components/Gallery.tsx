@@ -4,6 +4,7 @@ import { projects } from '../data/projectData';
 import '../styles/Gallery.css';
 import { ArrowRightIcon, CloseIcon, Shape1 } from '../assets/svg/iconsSvg';
 import Skeleton from './Skeleton';
+import { boxOf, useExperience, useFlightPhase, useFlightTarget } from '../experience/useExperience';
 
 const Gallery = () => {
   const galleryItems = projects.filter(
@@ -23,10 +24,29 @@ const Gallery = () => {
   const autoScrollFrameRef = useRef<number | null>(null);
   const lastAutoScrollTimeRef = useRef<number>(0);
   const setTimeoutRef = useRef<number | null>(null);
+  const { startFlight } = useExperience();
+  const attachFlightImage = useFlightTarget(previewImage?.id ?? null);
+  const flightPhase = useFlightPhase(previewImage?.id ?? null);
 
   const handleImageClick = (item: Project) => {
     setIsImageLoading(true);
     setPreviewImage(item);
+  };
+
+  const openPreview = (item: Project, source: HTMLElement) => {
+    const image = source.querySelector('img');
+    if (image) {
+      startFlight({
+        key: item.id,
+        src: item.thumbnail,
+        alt: item.title,
+        from: boxOf(image),
+        fromRadius: 8,
+        toRadius: 8,
+        kind: 'modal',
+      });
+    }
+    handleImageClick(item);
   };
 
   const handleClosePreview = () => {
@@ -276,7 +296,7 @@ const Gallery = () => {
                 e.stopPropagation();
                 return;
               }
-              handleImageClick(item);
+              openPreview(item, e.currentTarget);
             }}
           >
             <div className="card-image-container-small">
@@ -315,10 +335,13 @@ const Gallery = () => {
                 </div>
               )}
               <img
+                ref={attachFlightImage}
                 src={previewImage.thumbnail}
                 alt={previewImage.title}
                 decoding="async"
-                className={`home-modal-image ${isImageLoading ? 'loading' : 'loaded'}`}
+                className={`home-modal-image ${
+                  flightPhase === 'hold' ? 'flight-hold' : flightPhase === 'settled' ? 'flight-settled' : isImageLoading ? 'loading' : 'loaded'
+                }`}
                 onLoad={() => setIsImageLoading(false)}
                 onError={() => setIsImageLoading(false)}
               />

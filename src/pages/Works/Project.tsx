@@ -1,11 +1,14 @@
 import { useParams, Link } from 'react-router-dom';
 import { useEffect } from 'react';
 import { getWorks } from '../../data/allWorks';
+import { useFlightPhase, useFlightTarget } from '../../experience/useExperience';
 import '../../styles/components.css';
 import '../../styles/Project.css';
 
 const Project = () => {
   const { project } = useParams<{ project: string }>();
+  const attachFlightImage = useFlightTarget(project ?? null);
+  const flightPhase = useFlightPhase(project ?? null);
 
   // Reset scroll to top whenever project changes
   useEffect(() => {
@@ -47,7 +50,13 @@ const Project = () => {
         <div className="project-header-content">
           {projectData.thumbnail && (
             <div className="project-thumbnail">
-              <img src={projectData.thumbnail} alt={projectData.title} decoding="async" />
+              <img
+                ref={attachFlightImage}
+                src={projectData.thumbnail}
+                alt={projectData.title}
+                decoding="async"
+                className={flightPhase === 'hold' ? 'flight-hold' : flightPhase === 'settled' ? 'flight-settled' : undefined}
+              />
             </div>
           )}
           <div className="project-info">

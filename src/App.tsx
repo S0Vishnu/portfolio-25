@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Link, useLocation } from 'react-router-dom'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
+import { ExperienceProvider } from './experience/Experience'
 
 const Home = lazy(() => import('./pages/Home'))
 const Works = lazy(() => import('./pages/Works'))
@@ -61,19 +62,21 @@ const AnimatedRouter = () => {
           </AnimatePresence>
         </button>
       </nav>
-      <AnimatePresence mode="wait" initial={false}>
-        <PageTransition key={location.pathname}>
-          <Suspense fallback={null}>
-            <Routes location={location}>
-              <Route path="/" element={<Home />} />
-              <Route path="/works" element={<Works />} />
-              <Route path="/works/:project" element={<Project />} />
-              <Route path="/works/:project/:chapter" element={<ChapterPage />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </Suspense>
-        </PageTransition>
-      </AnimatePresence>
+      <div className="page-stage">
+        <AnimatePresence mode="popLayout" initial={false}>
+          <PageTransition key={location.pathname}>
+            <Suspense fallback={null}>
+              <Routes location={location}>
+                <Route path="/" element={<Home />} />
+                <Route path="/works" element={<Works />} />
+                <Route path="/works/:project" element={<Project />} />
+                <Route path="/works/:project/:chapter" element={<ChapterPage />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Suspense>
+          </PageTransition>
+        </AnimatePresence>
+      </div>
     </>
   )
 }
@@ -82,8 +85,10 @@ function App() {
   return (
     <ErrorBoundary>
       <BrowserRouter>
-        <Cursor />
-        <AnimatedRouter />
+        <ExperienceProvider>
+          <Cursor />
+          <AnimatedRouter />
+        </ExperienceProvider>
       </BrowserRouter>
       <Footer />
     </ErrorBoundary>

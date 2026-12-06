@@ -5,6 +5,7 @@ import { getWorks } from '../data/allWorks';
 import { CloseIcon, ArrowRightIcon } from '../assets/svg/iconsSvg';
 import { NAVIGATION_TIMING } from '../constants';
 import Skeleton from '../components/Skeleton';
+import { boxOf, useExperience, useFlightPhase, useFlightTarget } from '../experience/useExperience';
 import '../styles/Works.css';
 
 const Works = () => {
@@ -16,6 +17,9 @@ const Works = () => {
   const [isImageLoading, setIsImageLoading] = useState<boolean>(true);
   const modalRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const { startFlight } = useExperience();
+  const attachFlightImage = useFlightTarget(previewImage?.id ?? null);
+  const flightPhase = useFlightPhase(previewImage?.id ?? null);
 
   // Memoize grouped projects to avoid recalculation
   const projectsByCategory = useMemo(() => {
@@ -35,6 +39,19 @@ const Works = () => {
   const handleImageClick = (item: Project | Comic, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    const source = e.currentTarget as HTMLElement;
+    const image = source.tagName === 'IMG' ? source : source.querySelector('img');
+    if (image) {
+      startFlight({
+        key: item.id,
+        src: item.thumbnail,
+        alt: item.title,
+        from: boxOf(image),
+        fromRadius: 8,
+        toRadius: 8,
+        kind: 'modal',
+      });
+    }
     const index = galleryItems.findIndex(p => p.id === item.id);
     setCurrentIndex(index >= 0 ? index : 0);
     setPreviewImage(item);
@@ -172,6 +189,20 @@ const Works = () => {
     const isGallery = project.category === 'art' || project.category === 'render';
     const isComic = project.category === 'comic';
 
+    const launchPage = (event: React.MouseEvent<HTMLElement>) => {
+      const image = event.currentTarget.querySelector('img');
+      if (!image) return;
+      startFlight({
+        key: project.id,
+        src: project.thumbnail,
+        alt: project.title,
+        from: boxOf(image),
+        fromRadius: 10,
+        toRadius: 16,
+        kind: 'page',
+      });
+    };
+
     const cardContent = (
       <>
           <img
@@ -215,6 +246,7 @@ const Works = () => {
           to={`/works/${project.id}`}
           rel="noopener noreferrer"
           className="card-works"
+          onClick={launchPage}
         >
           {cardContent}
         </Link>
@@ -284,6 +316,7 @@ const Works = () => {
         key={project.id}
         to={`/works/${project.id}`}
         className="card-works"
+        onClick={launchPage}
       >
         {cardContent}
       </Link>
@@ -364,10 +397,13 @@ const Works = () => {
                 </div>
               )}
               <img
+                ref={attachFlightImage}
                 src={previewImage.thumbnail}
                 alt={previewImage.title}
                 decoding="async"
                 className={`modal-image ${
+                  flightPhase === 'hold' ? 'flight-hold' : flightPhase === 'settled' ? 'flight-settled' : ''
+                } ${
                   slideDirection === 'slide-in-right' 
                     ? 'slide-in-right' 
                     : slideDirection === 'slide-in-left' 

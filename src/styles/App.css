@@ -169,6 +169,10 @@ nav a:hover {
         font-weight: var(--semi-bold);
       }
 
+      .content .char {
+        display: inline-block;
+      }
+
       .content .span {
         margin: 0 18px;
         color: var(--accent);
