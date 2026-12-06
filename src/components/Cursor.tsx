@@ -83,6 +83,7 @@ const Cursor = () => {
                            target.tagName === "A" ||
                            target.closest("button") !== null ||
                            target.closest("a") !== null;
+      const labeled = target.closest("[data-cursor-label]") as HTMLElement | null;
       const imageAlt = target.closest("[data-timeline-image]") as HTMLElement | null;
       
       if (isInteractive && !isHoveredRef.current) {
@@ -93,9 +94,10 @@ const Cursor = () => {
         isHoveredRef.current = false;
       }
 
-      if (imageAlt) {
-        const alt = imageAlt.getAttribute("data-timeline-image") || "";
-        setLabel(alt);
+      if (labeled) {
+        setLabel(labeled.getAttribute("data-cursor-label") || "");
+      } else if (imageAlt) {
+        setLabel(imageAlt.getAttribute("data-timeline-image") || "");
       } else {
         setLabel(null);
       }

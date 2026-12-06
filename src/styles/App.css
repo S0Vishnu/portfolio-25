@@ -211,6 +211,14 @@ nav a:hover {
     font-weight: var(--bold);
     color: var(--accent);
     pointer-events: all;
+    display: inline-block;
+    text-decoration: none;
+    transform-origin: left center;
+    transition: transform 0.35s ease, color 0.3s ease;
+  }
+
+  .logo:hover {
+    transform: rotate(-8deg);
   }
 
   .social-media-links {
@@ -283,6 +291,12 @@ nav a:hover {
     .hero-text-wrapper {
       padding: 0 1rem;
     }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fixed-content-wrapper .logo:hover {
+    transform: none;
   }
 }
 

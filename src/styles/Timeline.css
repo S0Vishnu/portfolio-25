@@ -30,8 +30,14 @@
   z-index: 1;
 }
 
-.person-svg {
+.person-graphic svg {
   filter: drop-shadow(0 0 15px rgba(252, 255, 0, 0.4));
+  transition: filter 0.35s ease, transform 0.35s ease;
+}
+
+.person-graphic:hover svg {
+  filter: drop-shadow(0 0 18px rgba(252, 255, 0, 0.8));
+  transform: translateY(-6px);
 }
 
 /* Hand Graphic */
@@ -40,10 +46,54 @@
   left: 22%;
   top: 15%;
   z-index: 2;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  transform-origin: 70% 85%;
 }
 
-.hand-svg {
+.hand-graphic svg {
+  display: block;
   filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.6));
+  pointer-events: none;
+}
+
+.hand-graphic:hover,
+.hand-graphic:focus-visible {
+  animation: hand-shake 0.5s ease-in-out;
+}
+
+.hand-graphic:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+}
+
+.hand-note {
+  position: absolute;
+  left: 108%;
+  top: 8%;
+  color: var(--accent);
+  font-family: var(--font-homemade-apple);
+  font-size: 0.95rem;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: note-pop 1.3s ease forwards;
+}
+
+@keyframes hand-shake {
+  0%,
+  100% { transform: rotate(0deg); }
+  18% { transform: rotate(-10deg); }
+  36% { transform: rotate(9deg); }
+  54% { transform: rotate(-6deg); }
+  72% { transform: rotate(4deg); }
+}
+
+@keyframes note-pop {
+  0% { opacity: 0; transform: translateY(6px) rotate(-6deg); }
+  20% { opacity: 1; transform: translateY(0) rotate(-4deg); }
+  75% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-8px) rotate(-2deg); }
 }
 
 /* Skill Labels */
@@ -55,6 +105,11 @@
   white-space: nowrap;
   z-index: 3;
   font-family: var(--font-inter);
+  transition: transform 0.25s ease, color 0.25s ease, background-color 0.25s ease;
+}
+
+.skill-label:hover {
+  transform: translateY(-4px);
 }
 
 .pill-1 {
@@ -93,9 +148,8 @@
   top: 12%;
   left: 78%;
   background-color: transparent;
-  border: 2.5px solid #fcff00;
-  border-radius: 50%;
-  padding: 0.6rem 1rem;
+  border: none;
+  padding: 0.7rem 1.15rem;
   width: fit-content;
   height: fit-content;
   display: flex;
@@ -103,8 +157,39 @@
   justify-content: center;
 }
 
+.sketch-ring {
+  position: absolute;
+  left: -18px;
+  top: -14px;
+  width: calc(100% + 36px);
+  height: calc(100% + 28px);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.sketch-ring path {
+  fill: none;
+  stroke: #fcff00;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 560;
+  stroke-dashoffset: 560;
+  animation: sketch-in 1.5s ease 0.35s forwards;
+}
+
+.sketch-stroke-soft {
+  stroke-width: 1.6;
+  opacity: 0.55;
+}
+
 .yellow-circle {
   color: #fff;
+}
+
+@keyframes sketch-in {
+  to { stroke-dashoffset: 0; }
 }
 
 .pill-6 {
@@ -177,7 +262,7 @@
 }
 
 .grayscale-image:hover {
-  filter: grayscale(80%);
+  filter: grayscale(0%);
 }
 
 .placeholder-image {
@@ -273,6 +358,27 @@
   .timeline-image {
     width: 100%;
     height: 140px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hand-graphic:hover,
+  .hand-graphic:focus-visible,
+  .hand-note,
+  .sketch-ring path,
+  .person-graphic svg,
+  .skill-label {
+    animation: none;
+    transition: none;
+  }
+
+  .sketch-ring path {
+    stroke-dashoffset: 0;
+  }
+
+  .skill-label:hover,
+  .person-graphic:hover svg {
+    transform: none;
   }
 }
 

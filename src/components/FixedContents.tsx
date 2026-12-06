@@ -1,9 +1,24 @@
+import { Link, useLocation } from "react-router-dom";
 import { GitHubIcon, InstagramIcon, LinkedInIcon } from "../assets/svg/socialMediaSvg";
 
 const FixedContents = () => {
+  const { pathname } = useLocation();
+
   return (
     <div className="fixed-content-wrapper">
-      <div className="logo">vi.</div>
+      <Link
+        to="/"
+        className="logo"
+        aria-label="Go to home"
+        onClick={(event) => {
+          if (pathname === "/") {
+            event.preventDefault();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+        }}
+      >
+        vi.
+      </Link>
       <div className="social-media-links">
         <a
           href="https://github.com/S0Vishnu"
