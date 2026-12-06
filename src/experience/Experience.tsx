@@ -132,13 +132,16 @@ export function ExperienceProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (introPhase !== 'show') return
+    const shownAt = performance.now()
     let leaveTimer = 0
     const stop = trackLandingAssets((percent) => {
       setLoadProgress(percent)
       if (percent >= 100 && !leaveTimer) {
+        const elapsed = performance.now() - shownAt
+        const hold = Math.max(240, 500 - elapsed)
         leaveTimer = window.setTimeout(() => {
           setIntroPhase((phase) => (phase === 'show' ? 'leave' : phase))
-        }, 240)
+        }, hold)
       }
     })
     return () => {
