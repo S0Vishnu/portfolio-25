@@ -10,7 +10,7 @@
   position: relative;
   z-index: 1;
   min-height: 100vh;
-  will-change: transform, opacity, filter;
+  will-change: transform, opacity;
 }
 
 .page-transition-overlay {

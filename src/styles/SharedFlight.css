@@ -3,16 +3,23 @@
   z-index: 1200;
   object-fit: cover;
   pointer-events: none;
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+}
+
+.shared-flight-contain {
+  object-fit: contain;
+}
+
+.flight-hold,
+.flight-settled {
+  animation: none !important;
+  transition: none !important;
 }
 
 .flight-hold {
-  animation: none !important;
   opacity: 0 !important;
 }
 
 .flight-settled {
-  animation: none !important;
   opacity: 1 !important;
 }
 

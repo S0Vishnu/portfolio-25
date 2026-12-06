@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { motion } from 'framer-motion'
 import '../styles/IntroLoader.css'
 import '../styles/SharedFlight.css'
-import { ExperienceContext, type Box, type ExperienceValue, type Flight } from './useExperience'
+import { ExperienceContext, type Box, type ExperienceValue, type Flight } from '../experience/useExperience'
 
 const landingAssetUrls = Object.values(
   import.meta.glob(
@@ -161,7 +161,7 @@ export function ExperienceProvider({ children }: { children: ReactNode }) {
 
   const reportTarget = useCallback((key: string, box: Box) => {
     if (!flight || flight.key !== key) return
-    setTarget((current) => {
+    setTarget((current: Box | null) => {
       if (
         current &&
         Math.abs(current.top - box.top) < 1 &&
@@ -178,12 +178,19 @@ export function ExperienceProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!flight) return
     const current = flight
-    const timer = window.setTimeout(() => {
+    let revealTimer = 0
+    let clearTimer = 0
+    revealTimer = window.setTimeout(() => {
       setSettledKeys((keys) => (keys.includes(current.key) ? keys : [...keys, current.key]))
-      setFlight(null)
-      setTarget(null)
-    }, target ? 760 : 2600)
-    return () => window.clearTimeout(timer)
+      clearTimer = window.setTimeout(() => {
+        setFlight(null)
+        setTarget(null)
+      }, 48)
+    }, target ? 720 : 2600)
+    return () => {
+      window.clearTimeout(revealTimer)
+      window.clearTimeout(clearTimer)
+    }
   }, [flight, target])
 
   const value: ExperienceValue = {
@@ -251,7 +258,7 @@ function FlightOverlay({ flight, target }: { flight: Flight | null; target: Box 
 
   return (
     <motion.img
-      className="shared-flight"
+      className={flight.kind === 'modal' ? 'shared-flight shared-flight-contain' : 'shared-flight'}
       src={flight.src}
       alt=""
       initial={{

@@ -54,15 +54,17 @@ export function useIntroReady() {
 
 export function useFlightPhase(id: string | null): FlightPhase {
   const { flight, settledKeys } = useExperience()
-  const holding = Boolean(id && flight?.key === id)
-  const settled = Boolean(id && settledKeys.includes(id) && !holding)
-  return holding ? 'hold' : settled ? 'settled' : 'idle'
+  const landed = Boolean(id && settledKeys.includes(id))
+  const holding = Boolean(id && flight?.key === id && !landed)
+  if (holding) return 'hold'
+  if (landed) return 'settled'
+  return 'idle'
 }
 
 export function useFlightTarget(id: string | null) {
   const [node, setNode] = useState<HTMLImageElement | null>(null)
-  const { flight, reportTarget } = useExperience()
-  const holding = Boolean(id && flight?.key === id)
+  const { flight, reportTarget, settledKeys } = useExperience()
+  const holding = Boolean(id && flight?.key === id && !settledKeys.includes(id))
 
   const attach = useCallback((element: HTMLImageElement | null) => {
     setNode(element)
