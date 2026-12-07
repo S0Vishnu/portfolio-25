@@ -141,3 +141,11 @@ button {
 ::-webkit-scrollbar-thumb:hover {
   background: #d4d600;
 }
+
+@media (max-width: 1024px), (pointer: coarse) {
+  *,
+  *::before,
+  *::after {
+    cursor: auto !important;
+  }
+}
