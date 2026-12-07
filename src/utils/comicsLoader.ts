@@ -3,8 +3,17 @@
 //
 // Expected structure:
 // - assets/comics/{comic-name}/00.webp or 00.png (thumbnail)
-// - assets/comics/{comic-name}/*.txt, *.md, *.text (description - any text file in main folder)
+// - assets/comics/{comic-name}/meta.json (description, status, genre, subgenres, season)
+// - assets/comics/{comic-name}/*.txt, *.md, *.text (description fallback)
 // - assets/comics/{comic-name}/{chapter-folder}/*.webp or *.png (pages in chapters)
+
+interface ComicMetaFile {
+  season?: string[];
+  description?: string;
+  genre?: string[];
+  subgenres?: string[];
+  status?: string;
+}
 
 interface ComicImage {
   path: string;
@@ -27,6 +36,10 @@ interface ComicData {
   thumbnail: string;
   description: string;
   chapters: ComicChapterData[];
+  genre?: string[];
+  subgenres?: string[];
+  seasons?: string[];
+  statusLabel?: string;
 }
 
 /**
@@ -70,6 +83,11 @@ export function loadComicsFromAssets(): ComicData[] {
   // Combine all text modules
   const textModules = { ...textModulesTxt, ...textModulesMd, ...textModulesText };
 
+  const metaModules = import.meta.glob<ComicMetaFile>('../assets/comics/*/*.json', {
+    eager: true,
+    import: 'default',
+  });
+
   // Group images by comic name
   const comicsMap = new Map<string, ComicImage[]>();
 
@@ -112,6 +130,17 @@ export function loadComicsFromAssets(): ComicData[] {
     });
   });
 
+  const metaMap = new Map<string, ComicMetaFile>();
+  Object.entries(metaModules).forEach(([path, meta]) => {
+    const pathParts = path.split('/');
+    const comicsIndex = pathParts.findIndex((part) => part === 'comics');
+    if (comicsIndex === -1 || pathParts[pathParts.length - 1] !== 'meta.json') return;
+    const partsAfterComics = pathParts.length - comicsIndex - 2;
+    if (partsAfterComics !== 1) return;
+    const record = meta && typeof meta === 'object' ? meta : null;
+    if (record) metaMap.set(pathParts[comicsIndex + 1], record);
+  });
+
   // Load text file descriptions for each comic
   const descriptionsMap = new Map<string, string>();
   Object.entries(textModules).forEach(([path, textContent]) => {
@@ -145,8 +174,15 @@ export function loadComicsFromAssets(): ComicData[] {
     );
     const thumbnail = thumbnailImage?.imageUrl || '';
 
-    // Get description from text file, or use default
-    const description = descriptionsMap.get(comicName) || `${comicName} comic series`;
+    const meta = metaMap.get(comicName);
+    const listed = (values?: string[]) => values?.map((value) => value.trim()).filter(Boolean);
+    const description = meta?.description?.trim()
+      || descriptionsMap.get(comicName)
+      || `${comicName} comic series`;
+    const genre = listed(meta?.genre);
+    const subgenres = listed(meta?.subgenres);
+    const seasons = listed(meta?.season);
+    const statusLabel = meta?.status?.trim() || undefined;
 
     // Group images by chapter
     const chaptersMap = new Map<string, Array<{ url: string; pageNumber: string }>>();
@@ -241,6 +277,10 @@ export function loadComicsFromAssets(): ComicData[] {
       thumbnail,
       description,
       chapters,
+      genre,
+      subgenres,
+      seasons,
+      statusLabel,
     });
   });
   return comics;
@@ -273,6 +313,10 @@ export function convertToComicFormat(comicData: ComicData): Comic {
     thumbnail: comicData.thumbnail,
     status: 'completed',
     chapters,
+    genre: comicData.genre,
+    subgenres: comicData.subgenres,
+    seasons: comicData.seasons,
+    statusLabel: comicData.statusLabel,
   };
 }
 

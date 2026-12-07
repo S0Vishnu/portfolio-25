@@ -1,4 +1,5 @@
 // Import all project images
+import staug from '../assets/images/projects/staug.webp';
 import fallGuys from '../assets/images/projects/fall-guys.webp';
 import pencilRun from '../assets/images/projects/pencilRun.webp';
 import petCare from '../assets/images/projects/pet-care.webp';
@@ -42,6 +43,17 @@ import zenClose from '../assets/images/renders/zen-close.webp';
 export const projects: Project[] = [
   // Featured Projects
   // Featured Web projects
+  {
+    id: 'web-staug',
+    title: 'STAUG',
+    content: 'Client website for staff augmentation and walkable 3D property twins.',
+    category: 'web-project',
+    beta: false,
+    thumbnail: staug,
+    status: 'completed',
+    featured: true,
+    link: 'https://www.staug.in/',
+  },
   {
     id: 'web-fall-guys',
     title: 'Fall Guys',

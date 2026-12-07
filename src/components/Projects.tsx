@@ -99,7 +99,7 @@ const Projects = () => {
     <section id="projects" className="latest-work-section">
       <div className="latest-work-frame">
         <header className="projects-heading">
-          <p className="projects-eyebrow">Curated collaborations · 2025</p>
+          <p className="projects-eyebrow">Curated collaborations · 2026</p>
           <h2>My Latest Work</h2>
           <p className="projects-subtitle">
             A snapshot of multi-disciplinary projects pairing identity, product and playful visuals.

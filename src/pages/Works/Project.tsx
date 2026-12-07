@@ -24,9 +24,9 @@ const Project = () => {
 
   // Find the project and get its chapters if it's a comic
   const projectData = getWorks().find((p) => p.id === project);
-  const chapters: Chapter[] = projectData && projectData.category === 'comic' 
-    ? (projectData as Comic).chapters 
-    : [];
+  const comic = projectData?.category === 'comic' ? (projectData as Comic) : null;
+  const chapters: Chapter[] = comic?.chapters ?? [];
+  const statusText = comic?.statusLabel || projectData?.status;
 
   if (!projectData) {
     return (
@@ -71,10 +71,34 @@ const Project = () => {
               </div>
               <div className="project-meta-item">
                 <strong>Status:</strong>
-                <span className="project-badge badge-status">
-                  {projectData.status}
+                <span className={`project-badge badge-status${comic?.statusLabel ? ' badge-literal' : ''}`}>
+                  {statusText}
                 </span>
               </div>
+              {comic?.seasons && comic.seasons.length > 0 && (
+                <div className="project-meta-item">
+                  <strong>{comic.seasons.length === 1 ? 'Season:' : 'Seasons:'}</strong>
+                  {comic.seasons.map((season) => (
+                    <span key={season} className="project-badge badge-status badge-literal">{season}</span>
+                  ))}
+                </div>
+              )}
+              {comic?.genre && comic.genre.length > 0 && (
+                <div className="project-meta-item">
+                  <strong>Genre:</strong>
+                  {comic.genre.map((item) => (
+                    <span key={item} className="project-badge badge-category badge-literal">{item}</span>
+                  ))}
+                </div>
+              )}
+              {comic?.subgenres && comic.subgenres.length > 0 && (
+                <div className="project-meta-item">
+                  <strong>Subgenres:</strong>
+                  {comic.subgenres.map((item) => (
+                    <span key={item} className="project-badge badge-status badge-literal">{item}</span>
+                  ))}
+                </div>
+              )}
               {projectData.beta && (
                 <span className="project-badge badge-beta">Beta</span>
               )}

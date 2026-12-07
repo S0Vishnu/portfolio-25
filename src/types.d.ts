@@ -30,5 +30,9 @@ interface Comic extends Project {
   category: "comic";     // overrides to ensure comics must be category 'comic'
   status: "completed" | "on going";  // comic-specific status values
   chapters: Chapter[];
+  genre?: string[];
+  subgenres?: string[];
+  seasons?: string[];
+  statusLabel?: string;
 }
 

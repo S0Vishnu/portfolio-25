@@ -117,6 +117,7 @@
 .project-meta-item {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.5rem;
   font-size: 0.95rem;
   color: var(--text-gray-color);
@@ -147,6 +148,10 @@
   background: var(--background-card-2);
   color: var(--text-color);
   border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.badge-literal {
+  text-transform: none;
 }
 
 .badge-beta {
