@@ -144,9 +144,11 @@ const ResumePreview = ({ anchorRef, onClose }: ResumePreviewProps) => {
     };
   }, [requestClose]);
 
+  const anchorReady = anchorBox !== null;
+
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!anchorReady || !canvas) return;
 
     let cancelled = false;
     let loadingTask: { destroy: () => Promise<void> } | null = null;
@@ -189,7 +191,7 @@ const ResumePreview = ({ anchorRef, onClose }: ResumePreviewProps) => {
       }
       void loadingTask?.destroy().catch(() => undefined);
     };
-  }, [renderWidth]);
+  }, [anchorReady, renderWidth]);
 
   const onSheetTransitionEnd = (event: React.TransitionEvent<HTMLDivElement>) => {
     if (event.target !== event.currentTarget || event.propertyName !== 'width') return;
