@@ -1,5 +1,5 @@
 import srec from '../assets/images/timeline/srec.png';
-import psg from '../assets/images/timeline/psg.png';
+import aalai from '../assets/images/timeline/aalai.png';
 import hexr from '../assets/images/timeline/hexr.png';
 
 export interface TimelineItem {
@@ -11,22 +11,21 @@ export interface TimelineItem {
 
 export const timelineData: TimelineItem[] = [
   {
-    date: '2016 - 2019',
-    location: 'dce, Diploma, cbe',
-    imageSrc: psg,
-    imageAlt: 'PSG College of Technology',
-  },
-  {
     date: '2019 - 2022',
     location: 'cse, B.E., cbe',
     imageSrc: srec,
     imageAlt: 'Sri Ramakrishna Engineering College',
   },
   {
-    date: '2022 - Now',
+    date: '2022 - 2026',
     location: 'ui/ux dev, Chennai',
     imageSrc: hexr,
     imageAlt: 'HEXR Factory',
   },
+  {
+    date: '2026 - Now',
+    location: 'product owner, Chennai',
+    imageSrc: aalai,
+    imageAlt: 'Aalai Immersive Tech',
+  },
 ];
-
