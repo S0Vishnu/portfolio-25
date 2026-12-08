@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import resumeUrl from '../assets/files/Vishnu Resume.pdf?url';
 import '../styles/ResumePreview.css';
@@ -50,6 +50,9 @@ const measureAnchor = (anchor: HTMLElement | null): Box => {
   };
 };
 
+const boxesMatch = (a: Box, b: Box) =>
+  a.top === b.top && a.left === b.left && a.width === b.width && a.height === b.height && a.radius === b.radius;
+
 const openBox = (): Box => {
   const margin = 28;
   const width = Math.min(760, window.innerWidth - margin * 2);
@@ -80,8 +83,18 @@ const ResumePreview = ({ anchorRef, onClose }: ResumePreviewProps) => {
     reducedMotion() ? 'open' : 'wrapped',
   );
   const [frame, setFrame] = useState(0);
+  const [scrollMetrics, setScrollMetrics] = useState({ top: 0, view: 1, full: 1 });
+  const [anchorBox, setAnchorBox] = useState<Box | null>(null);
+  const renderWidth = Math.round(openBox().width);
 
-  const box = phase === 'open' ? openBox() : measureAnchor(anchorRef.current);
+  const rememberAnchor = useCallback(() => {
+    const next = measureAnchor(anchorRef.current);
+    setAnchorBox((current) => (current && boxesMatch(current, next) ? current : next));
+  }, [anchorRef]);
+
+  useLayoutEffect(() => {
+    rememberAnchor();
+  }, [rememberAnchor]);
 
   useLayoutEffect(() => {
     if (reducedMotion()) return;
@@ -94,6 +107,26 @@ const ResumePreview = ({ anchorRef, onClose }: ResumePreviewProps) => {
       cancelAnimationFrame(second);
     };
   }, []);
+
+  const finishClose = useCallback(() => {
+    if (closedRef.current) return;
+    closedRef.current = true;
+    window.clearTimeout(closeTimer.current);
+    onClose();
+  }, [onClose]);
+
+  const requestClose = useCallback(() => {
+    if (closingRef.current) return;
+    closingRef.current = true;
+    rememberAnchor();
+    setSettled(false);
+    if (reducedMotion()) {
+      finishClose();
+      return;
+    }
+    setPhase('closing');
+    closeTimer.current = window.setTimeout(finishClose, 700);
+  }, [finishClose, rememberAnchor]);
 
   useEffect(() => {
     document.body.classList.add('resume-lock');
@@ -109,7 +142,7 @@ const ResumePreview = ({ anchorRef, onClose }: ResumePreviewProps) => {
       window.removeEventListener('resize', onResize);
       window.clearTimeout(closeTimer.current);
     };
-  }, []);
+  }, [requestClose]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -131,8 +164,8 @@ const ResumePreview = ({ anchorRef, onClose }: ResumePreviewProps) => {
 
       const page = await loaded.getPage(1);
       const base = page.getViewport({ scale: 1 });
-      const width = openBox().width;
-      const scale = (width / base.width) * Math.min(window.devicePixelRatio || 1, 2);
+      const pixelRatio = Math.min(Math.max(window.devicePixelRatio || 1, 2), 3);
+      const scale = (renderWidth / base.width) * pixelRatio;
       const viewport = page.getViewport({ scale });
 
       canvas.width = Math.floor(viewport.width);
@@ -156,31 +189,56 @@ const ResumePreview = ({ anchorRef, onClose }: ResumePreviewProps) => {
       }
       void loadingTask?.destroy().catch(() => undefined);
     };
-  }, []);
-
-  const finishClose = () => {
-    if (closedRef.current) return;
-    closedRef.current = true;
-    window.clearTimeout(closeTimer.current);
-    onClose();
-  };
-
-  const requestClose = () => {
-    if (closingRef.current) return;
-    closingRef.current = true;
-    setSettled(false);
-    if (reducedMotion()) {
-      finishClose();
-      return;
-    }
-    setPhase('closing');
-    closeTimer.current = window.setTimeout(finishClose, 700);
-  };
+  }, [renderWidth]);
 
   const onSheetTransitionEnd = (event: React.TransitionEvent<HTMLDivElement>) => {
     if (event.target !== event.currentTarget || event.propertyName !== 'width') return;
     if (phase === 'open') setSettled(true);
     if (phase === 'closing') finishClose();
+  };
+
+  useEffect(() => {
+    const sheet = sheetRef.current;
+    if (!sheet || !settled) return;
+    const sync = () => {
+      setScrollMetrics({
+        top: sheet.scrollTop,
+        view: sheet.clientHeight,
+        full: sheet.scrollHeight,
+      });
+    };
+    sync();
+    sheet.addEventListener('scroll', sync, { passive: true });
+    return () => sheet.removeEventListener('scroll', sync);
+  }, [settled, frame, phase]);
+
+  const overflow = Math.max(0, scrollMetrics.full - scrollMetrics.view);
+  const showScroll = settled && phase === 'open' && overflow > 2;
+  const thumbHeight = Math.max(36, (scrollMetrics.view / scrollMetrics.full) * scrollMetrics.view);
+  const thumbTravel = Math.max(1, scrollMetrics.view - thumbHeight);
+  const thumbTop = (scrollMetrics.top / overflow) * thumbTravel || 0;
+
+  const onThumbPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const sheet = sheetRef.current;
+    if (!sheet) return;
+    const startY = event.clientY;
+    const startTop = sheet.scrollTop;
+    const maxScroll = sheet.scrollHeight - sheet.clientHeight;
+    const thumb = Math.max(36, (sheet.clientHeight / sheet.scrollHeight) * sheet.clientHeight);
+    const travel = Math.max(1, sheet.clientHeight - thumb);
+    const target = event.currentTarget;
+    target.setPointerCapture(event.pointerId);
+    const move = (ev: PointerEvent) => {
+      sheet.scrollTop = startTop + ((ev.clientY - startY) / travel) * maxScroll;
+    };
+    const up = () => {
+      target.removeEventListener('pointermove', move);
+      target.removeEventListener('pointerup', up);
+    };
+    target.addEventListener('pointermove', move);
+    target.addEventListener('pointerup', up);
   };
 
   const downloadResume = () => {
@@ -189,6 +247,9 @@ const ResumePreview = ({ anchorRef, onClose }: ResumePreviewProps) => {
     link.download = 'Vishnu Resume.pdf';
     link.click();
   };
+
+  if (!anchorBox) return null;
+  const box = phase === 'open' ? openBox() : anchorBox;
 
   return createPortal(
     <div
@@ -218,6 +279,19 @@ const ResumePreview = ({ anchorRef, onClose }: ResumePreviewProps) => {
       >
         <canvas ref={canvasRef} aria-label="Vishnu resume" />
       </div>
+      {showScroll && (
+        <div
+          className="resume-scroll"
+          style={{ top: box.top, left: box.left + box.width + 6, height: box.height }}
+          aria-hidden="true"
+        >
+          <div
+            className="resume-scroll-thumb"
+            style={{ height: thumbHeight, transform: `translateY(${thumbTop}px)` }}
+            onPointerDown={onThumbPointerDown}
+          />
+        </div>
+      )}
       <button type="button" className="resume-close" onClick={requestClose} aria-label="Close resume">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M6 6l12 12" />
