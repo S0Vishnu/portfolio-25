@@ -1,5 +1,4 @@
 import { Component, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
 import '../styles/ErrorBoundary.css';
 
 interface Props {
@@ -48,9 +47,9 @@ class ErrorBoundary extends Component<Props, State> {
               >
                 Go to Home
               </button>
-              <Link to="/" className="error-boundary-link">
+              <a href="/" className="error-boundary-link">
                 Back to Home
-              </Link>
+              </a>
             </div>
           </div>
         </div>

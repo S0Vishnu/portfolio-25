@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import '../styles/Contact.css';
 import ResumePreview from './ResumePreview';
 
 const Contact = () => {
   const [resumeOpen, setResumeOpen] = useState(false);
+  const resumeButtonRef = useRef<HTMLButtonElement>(null);
 
   return (
     <section id="contact">
@@ -17,12 +18,22 @@ const Contact = () => {
             vishnus.connect@gmail.com
           </a>
 
-          <button type="button" className="resume" onClick={() => setResumeOpen(true)}>
+          <button
+            ref={resumeButtonRef}
+            type="button"
+            className="resume"
+            onClick={() => setResumeOpen(true)}
+          >
             view resume
           </button>
         </div>
       </div>
-      {resumeOpen && <ResumePreview onClose={() => setResumeOpen(false)} />}
+      {resumeOpen && (
+        <ResumePreview
+          anchorRef={resumeButtonRef}
+          onClose={() => setResumeOpen(false)}
+        />
+      )}
     </section>
   );
 };
