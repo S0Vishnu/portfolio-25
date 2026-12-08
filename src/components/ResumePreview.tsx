@@ -116,15 +116,16 @@ const ResumePreview = ({ anchorRef, onClose }: ResumePreviewProps) => {
     if (!canvas) return;
 
     let cancelled = false;
-    let pdf: { destroy: () => Promise<void> } | null = null;
+    let loadingTask: { destroy: () => Promise<void> } | null = null;
     let renderTask: { cancel: () => void; promise: Promise<unknown> } | null = null;
 
     const draw = async () => {
       const pdfjs = await loadPdfjs();
-      const loaded = await pdfjs.getDocument({ url: resumeUrl }).promise;
-      pdf = loaded;
+      const task = pdfjs.getDocument({ url: resumeUrl });
+      loadingTask = task;
+      const loaded = await task.promise;
       if (cancelled) {
-        loaded.destroy();
+        await task.destroy();
         return;
       }
 
@@ -153,10 +154,7 @@ const ResumePreview = ({ anchorRef, onClose }: ResumePreviewProps) => {
       } catch {
         // Cancelling rejects the in-flight render.
       }
-      const destroy = pdf && (pdf as { destroy?: unknown }).destroy;
-      if (typeof destroy === 'function') {
-        void Promise.resolve(destroy.call(pdf)).catch(() => undefined);
-      }
+      void loadingTask?.destroy().catch(() => undefined);
     };
   }, []);
 
