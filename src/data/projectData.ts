@@ -46,7 +46,7 @@ export const projects: Project[] = [
   {
     id: 'web-staug',
     title: 'STAUG',
-    content: 'Client website for staff augmentation and walkable 3D property twins.',
+    content: 'A client website for staff augmentation services, featuring interactive 3D property twins and immersive property visualization.',
     category: 'web-project',
     beta: false,
     thumbnail: staug,
@@ -57,7 +57,7 @@ export const projects: Project[] = [
   {
     id: 'web-fall-guys',
     title: 'Fall Guys',
-    content: 'Fall Guys inspired web project',
+    content: 'A browser-based multiplayer-inspired obstacle game featuring colorful 3D environments, playful character movement, and dynamic gameplay.',
     category: 'web-project',
     beta: false,
     thumbnail: fallGuys,
@@ -68,7 +68,7 @@ export const projects: Project[] = [
   {
     id: 'web-pencil-run',
     title: 'Pencil Run',
-    content: 'Pencil Run web application',
+    content: 'A 3D runner game where players navigate obstacles and challenges in an interactive environment, combining movement mechanics and arcade-style gameplay.',
     category: 'web-project',
     beta: false,
     thumbnail: pencilRun,
@@ -79,7 +79,7 @@ export const projects: Project[] = [
   {
     id: 'web-pet-care',
     title: 'Pet Care',
-    content: 'Pet care management web application',
+    content: 'A pet care management web application designed to present pet-related services and simplify access to pet care information through a dedicated interface.',
     category: 'web-project',
     beta: false,
     thumbnail: petCare,
@@ -185,12 +185,12 @@ export const projects: Project[] = [
   // Design projects
   {
     id: 'web-portfolio',
-    title: 'Portfolio design',
-    content: 'Portfolio website project',
+    title: 'Portfolio Design',
+    content: 'A personal portfolio UI/UX concept exploring modern layouts, visual hierarchy, typography, and interactive design elements to showcase projects and professional identity.',
     category: 'design',
     beta: false,
     thumbnail: portfolio,
-    status: '',
+    status: 'completed',
     link: 'https://www.figma.com/design/CTKkn4O8d1SQhAr5XNbfjZ/portfolio-test?node-id=0-1&t=MqjYJBaxubuR5ifq-1',
   },
   // Art projects

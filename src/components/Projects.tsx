@@ -84,11 +84,11 @@ const Projects = () => {
             target="_blank"
             rel="noopener noreferrer"
           >
-            Explore project ↗
+            Open project ↗
           </a>
         ) : (
           <Link className="project-details-link" to={`/works/${project.id}`}>
-            Explore project ↗
+            Open project ↗
           </Link>
         )}
       </div>
