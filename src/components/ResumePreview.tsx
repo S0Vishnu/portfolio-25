@@ -78,6 +78,7 @@ const ResumePreview = ({ anchorRef, onClose }: ResumePreviewProps) => {
   const closingRef = useRef(false);
   const closedRef = useRef(false);
   const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [settled, setSettled] = useState(false);
   const [phase, setPhase] = useState<'wrapped' | 'open' | 'closing'>(
     reducedMotion() ? 'open' : 'wrapped',
@@ -179,7 +180,7 @@ const ResumePreview = ({ anchorRef, onClose }: ResumePreviewProps) => {
     };
 
     draw().catch((error: { name?: string }) => {
-      if (!cancelled && error?.name !== 'RenderingCancelledException') setReady(false);
+      if (!cancelled && error?.name !== 'RenderingCancelledException') setFailed(true);
     });
 
     return () => {
@@ -280,6 +281,16 @@ const ResumePreview = ({ anchorRef, onClose }: ResumePreviewProps) => {
         onTransitionEnd={onSheetTransitionEnd}
       >
         <canvas ref={canvasRef} aria-label="Vishnu resume" />
+        {phase === 'open' && !ready && (
+          <div className="resume-loader" role="status">
+            {failed ? (
+              <p>Resume didn’t load. Use download to open the file.</p>
+            ) : (
+              <span className="resume-loader-spin" aria-hidden="true" />
+            )}
+            <span className="resume-loader-label">{failed ? 'Resume unavailable' : 'Loading resume'}</span>
+          </div>
+        )}
       </div>
       {showScroll && (
         <div
