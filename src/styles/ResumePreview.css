@@ -1,0 +1,105 @@
+.resume-preview {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  justify-content: center;
+  overflow: auto;
+  padding: 5vh 1.5rem 7.5rem;
+  background:
+    radial-gradient(ellipse at 50% 18%, rgba(252, 255, 0, 0.09), transparent 42%),
+    #000;
+  outline: none;
+}
+
+.resume-sheet {
+  width: min(760px, 100%);
+  aspect-ratio: 598.5 / 1402;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgba(252, 255, 0, 0.42),
+    0 30px 80px rgba(0, 0, 0, 0.55);
+  animation: resume-sheet-in 0.45s ease;
+  align-self: flex-start;
+}
+
+.resume-sheet.ready {
+  aspect-ratio: auto;
+}
+
+.resume-sheet canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  opacity: 0;
+}
+
+.resume-sheet.ready canvas {
+  opacity: 1;
+}
+
+.resume-download {
+  position: fixed;
+  right: 1.75rem;
+  bottom: 1.75rem;
+  z-index: 1101;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.85rem 1.45rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--hidden-text);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: capitalize;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
+  animation: resume-sheet-in 0.45s ease 0.06s both;
+  transition: transform 0.2s ease;
+}
+
+.resume-download svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.resume-download:hover {
+  color: var(--hidden-text);
+  transform: translateY(-2px);
+}
+
+@keyframes resume-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 768px) {
+  .resume-preview {
+    padding: 1.25rem 0.85rem 6.5rem;
+  }
+
+  .resume-download {
+    right: 1rem;
+    bottom: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resume-sheet,
+  .resume-download {
+    animation: none;
+  }
+}

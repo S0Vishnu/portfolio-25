@@ -59,6 +59,25 @@ const Gallery = () => {
     }
   };
 
+  const scrollGalleryNext = () => {
+    const gallery = galleryRef.current;
+    if (!gallery) return;
+
+    stopAutoScroll();
+
+    const card = gallery.querySelector<HTMLElement>('.card-container');
+    const gap = parseFloat(getComputedStyle(gallery).columnGap) || 8;
+    const step = (card?.getBoundingClientRect().width ?? 264) + gap;
+    const maxScroll = gallery.scrollWidth - gallery.clientWidth;
+    if (maxScroll <= 1) return;
+
+    const atEnd = gallery.scrollLeft >= maxScroll - 2;
+    gallery.scrollTo({
+      left: atEnd ? 0 : Math.min(maxScroll, gallery.scrollLeft + step),
+      behavior: 'smooth',
+    });
+  };
+
   // Grab scroll handlers
   const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!galleryRef.current) return;
@@ -274,7 +293,14 @@ const Gallery = () => {
     <section id="gallery" className="gallery-container">
       <div className="header section-title">
         <h2 className="title">gallery.</h2>
-        <ArrowRightIcon />
+        <button
+          type="button"
+          className="gallery-scroll"
+          onClick={scrollGalleryNext}
+          aria-label="Scroll gallery"
+        >
+          <ArrowRightIcon />
+        </button>
       </div>
       <div
         className="grid-gallery"

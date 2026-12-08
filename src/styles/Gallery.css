@@ -24,6 +24,20 @@
     .title {
       font-size: var(--xxlarge);
     }
+
+    .gallery-scroll {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .gallery-scroll:hover {
+      transform: translateX(4px);
+    }
   }
 
   .grid-gallery {

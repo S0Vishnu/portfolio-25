@@ -1,6 +1,10 @@
+import { useState } from 'react';
 import '../styles/Contact.css';
+import ResumePreview from './ResumePreview';
 
 const Contact = () => {
+  const [resumeOpen, setResumeOpen] = useState(false);
+
   return (
     <section id="contact">
       <div className="contact-container">
@@ -13,11 +17,12 @@ const Contact = () => {
             vishnus.connect@gmail.com
           </a>
 
-          <a href="" className="resume">
+          <button type="button" className="resume" onClick={() => setResumeOpen(true)}>
             view resume
-          </a>
+          </button>
         </div>
       </div>
+      {resumeOpen && <ResumePreview onClose={() => setResumeOpen(false)} />}
     </section>
   );
 };
