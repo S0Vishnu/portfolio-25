@@ -64,7 +64,7 @@ const AnimatedRouter = () => {
       </nav>
       <div className="page-stage">
         <AnimatePresence mode="popLayout" initial={false}>
-          <PageTransition key={location.pathname}>
+          <PageTransition key={location.key}>
             <Suspense fallback={null}>
               <Routes location={location}>
                 <Route path="/" element={<Home />} />

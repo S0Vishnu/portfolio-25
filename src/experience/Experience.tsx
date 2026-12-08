@@ -158,6 +158,9 @@ export function ExperienceProvider({ children }: { children: ReactNode }) {
   const startFlight = useCallback((next: Flight) => {
     if (reducedMotion()) return
     if (next.kind === 'page') window.scrollTo(0, 0)
+    // Repeat visits keep this key in settledKeys, so the cover never flies again
+    // and stays stuck on the card while the page opens underneath.
+    setSettledKeys((keys) => (keys.includes(next.key) ? keys.filter((key) => key !== next.key) : keys))
     setTarget(null)
     setFlight(next)
   }, [])
@@ -216,7 +219,7 @@ export function ExperienceProvider({ children }: { children: ReactNode }) {
           onLeaveComplete={() => setIntroPhase('done')}
         />
       )}
-      <FlightOverlay flight={flight} target={target} />
+      {flight && <FlightOverlay key={`${flight.key}:${flight.from.top}:${flight.from.left}:${flight.from.width}`} flight={flight} target={target} />}
     </ExperienceContext.Provider>
   )
 }
