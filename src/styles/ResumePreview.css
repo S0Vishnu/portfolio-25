@@ -49,6 +49,15 @@ body.resume-lock {
 .resume-sheet.is-settled {
   overflow: auto;
   scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+
+.resume-sheet.is-pinching {
+  touch-action: none;
+}
+
+.resume-zoom {
+  width: 100%;
 }
 
 .resume-sheet.is-settled::-webkit-scrollbar {
@@ -202,6 +211,17 @@ body.resume-lock {
 }
 
 @media (max-width: 768px) {
+  .resume-backdrop,
+  .resume-close,
+  .resume-download,
+  .resume-scroll {
+    touch-action: none;
+  }
+
+  .resume-sheet.is-settled {
+    touch-action: pan-x pan-y;
+  }
+
   .resume-close {
     top: 0.85rem;
     right: 0.85rem;
@@ -210,6 +230,15 @@ body.resume-lock {
   .resume-download {
     right: 1rem;
     bottom: 1rem;
+    gap: 0;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .resume-download span {
+    display: none;
   }
 }
 

@@ -50,6 +50,7 @@ nav a:hover {
 
 .contact-me-btn span {
   display: inline-block;
+  text-wrap: nowrap;
 }
 
 .contact-me-btn:hover {
