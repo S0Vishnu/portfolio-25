@@ -1,23 +1,14 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { useIntroReady } from "../experience/useExperience";
 
 const SUBTITLE = "Design✧Develop✧Model";
 
-type SubtitlePiece = {
-  id: string;
-  text: string;
-  accent: boolean;
-  breakAround: boolean;
-};
-
-const buildSubtitle = (mobile: boolean): SubtitlePiece[] =>
-  [...SUBTITLE].map((char, index) => ({
-    id: `${index}-${char}`,
-    text: char === " " ? "\u00A0" : char,
-    accent: char === "✧",
-    breakAround: mobile && char === "✧",
-  }));
+const subtitlePieces = [...SUBTITLE].map((char, index) => ({
+  id: `${index}-${char}`,
+  text: char === " " ? "\u00A0" : char,
+  accent: char === "✧",
+}));
 
 const revealMask = (x: number, y: number) =>
   `radial-gradient(circle 280px at ${x}px ${y}px, black 30%, transparent 100%)`;
@@ -28,31 +19,20 @@ const Landing = () => {
   const heroWrapperRef = useRef<HTMLDivElement | null>(null);
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const introReady = useIntroReady();
-  const [mobile, setMobile] = useState(() => window.innerWidth <= 768);
-  const pieces = useMemo(() => buildSubtitle(mobile), [mobile]);
-
-  useEffect(() => {
-    let timer = 0;
-    const onResize = () => {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        setMobile(window.innerWidth <= 768);
-      }, 150);
-    };
-    window.addEventListener("resize", onResize);
-    return () => {
-      window.removeEventListener("resize", onResize);
-      window.clearTimeout(timer);
-    };
-  }, []);
 
   useLayoutEffect(() => {
     const scope = heroWrapperRef.current;
     if (!introReady || !scope) return;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reducedMotion) return;
 
     const context = gsap.context(() => {
+      if (reducedMotion) {
+        if (titleRef.current) gsap.set(titleRef.current, { opacity: 1, y: 0 });
+        const chars = subtitleRef.current?.querySelectorAll(".char");
+        if (chars?.length) gsap.set(chars, { opacity: 1, y: 0 });
+        return;
+      }
+
       if (titleRef.current) {
         gsap.fromTo(
           titleRef.current,
@@ -79,7 +59,7 @@ const Landing = () => {
     }, scope);
 
     return () => context.revert();
-  }, [introReady, pieces]);
+  }, [introReady]);
 
   useEffect(() => {
     const wrapper = heroWrapperRef.current;
@@ -140,13 +120,9 @@ const Landing = () => {
         </div>
         <div className="hero-subtitle">
           <div className="content" ref={subtitleRef}>
-            {pieces.map((piece) => (
-              <span key={piece.id}>
-                {piece.breakAround && <br />}
-                <span className={piece.accent ? "char span" : "char"}>
-                  {piece.text}
-                </span>
-                {piece.breakAround && <br />}
+            {subtitlePieces.map((piece) => (
+              <span key={piece.id} className={piece.accent ? "char span" : "char"}>
+                {piece.text}
               </span>
             ))}
           </div>

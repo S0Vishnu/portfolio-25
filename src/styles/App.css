@@ -146,6 +146,7 @@ nav a:hover {
         font-size: var(--big);
         font-weight: var(--light);
         font-family: var(--font-baren-outline);
+        opacity: 0;
       }
 
       .hero-title span {
@@ -172,6 +173,7 @@ nav a:hover {
 
       .content .char {
         display: inline-block;
+        opacity: 0;
       }
 
       .content .span {
@@ -185,15 +187,21 @@ nav a:hover {
       @media (max-width: 768px) {
         .content {
           display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-wrap: wrap;
           text-align: center;
         }
 
-        .content span {
+        .content .char {
           font-size: var(--big);
+          line-height: 1;
         }
 
         .content .span {
+          margin: 0 0.55rem;
           font-size: var(--big);
+          line-height: 1;
         }
       }
     }
